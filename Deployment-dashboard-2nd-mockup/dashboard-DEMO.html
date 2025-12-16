@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unified Deployment Tracking Dashboard - Mockup</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: #f4f4f4;
+            color: #161616;
+        }
+
+        .header {
+            background: #161616;
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 400;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: #0f62fe;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .filters {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 4px;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .filters h2 {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .filter-group label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #525252;
+        }
+
+        .filter-group input,
+        .filter-group select {
+            padding: 0.5rem;
+            border: 1px solid #8d8d8d;
+            border-radius: 4px;
+            font-size: 0.875rem;
+        }
+
+        .filter-group input:focus,
+        .filter-group select:focus {
+            outline: 2px solid #0f62fe;
+            outline-offset: -2px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .stat-card h3 {
+            font-size: 0.875rem;
+            color: #525252;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 300;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-change {
+            font-size: 0.875rem;
+            color: #198038;
+        }
+
+        .stat-change.negative {
+            color: #da1e28;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .timeline-section {
+            background: white;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .section-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .section-header h2 {
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .tab {
+            padding: 0.5rem 1rem;
+            background: none;
+            border: none;
+            border-bottom: 2px solid transparent;
+            cursor: pointer;
+            font-size: 0.875rem;
+            color: #525252;
+        }
+
+        .tab.active {
+            border-bottom-color: #0f62fe;
+            color: #0f62fe;
+        }
+
+        .timeline {
+            padding: 1.5rem;
+        }
+
+        .timeline-item {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .timeline-item:last-child {
+            border-bottom: none;
+        }
+
+        .timeline-marker {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .timeline-marker.deployment {
+            background: #d0e2ff;
+            color: #0f62fe;
+        }
+
+        .timeline-marker.alert {
+            background: #ffd7d9;
+            color: #da1e28;
+        }
+
+        .timeline-marker.config {
+            background: #d2f4ea;
+            color: #198038;
+        }
+
+        .timeline-content {
+            flex: 1;
+        }
+
+        .timeline-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 0.5rem;
+        }
+
+        .timeline-title {
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .timeline-time {
+            font-size: 0.75rem;
+            color: #525252;
+        }
+
+        .timeline-meta {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            font-size: 0.875rem;
+            color: #525252;
+        }
+
+        .meta-item strong {
+            color: #161616;
+        }
+
+        .timeline-description {
+            font-size: 0.875rem;
+            color: #525252;
+            margin-bottom: 0.75rem;
+        }
+
+        .timeline-tags {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .tag.mobile {
+            background: #d0e2ff;
+            color: #0043ce;
+        }
+
+        .tag.online {
+            background: #d2f4ea;
+            color: #0e6027;
+        }
+
+        .tag.high-priority {
+            background: #ffd7d9;
+            color: #750e13;
+        }
+
+        .tag.rollback {
+            background: #fff1f1;
+            color: #a2191f;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .sidebar-card {
+            background: white;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            padding: 1.5rem;
+        }
+
+        .sidebar-card h3 {
+            font-size: 1rem;
+            font-weight: 500;
+            margin-bottom: 1rem;
+        }
+
+        .alert-item {
+            padding: 0.75rem;
+            background: #fff1f1;
+            border-left: 3px solid #da1e28;
+            border-radius: 4px;
+            margin-bottom: 0.75rem;
+            font-size: 0.875rem;
+        }
+
+        .alert-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .alert-title {
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+        }
+
+        .alert-meta {
+            font-size: 0.75rem;
+            color: #525252;
+        }
+
+        .quick-link {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            margin-bottom: 0.5rem;
+            text-decoration: none;
+            color: #161616;
+            font-size: 0.875rem;
+            transition: background 0.2s;
+        }
+
+        .quick-link:hover {
+            background: #f4f4f4;
+        }
+
+        .quick-link:last-child {
+            margin-bottom: 0;
+        }
+
+        .impact-bar {
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            margin-bottom: 0.5rem;
+            overflow: hidden;
+        }
+
+        .impact-fill {
+            height: 100%;
+            background: #0f62fe;
+            transition: width 0.3s;
+        }
+
+        .impact-label {
+            font-size: 0.875rem;
+            color: #525252;
+            margin-bottom: 1rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            background: #0f62fe;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .btn:hover {
+            background: #0353e9;
+        }
+
+        .btn-secondary {
+            background: #393939;
+        }
+
+        .btn-secondary:hover {
+            background: #262626;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>🎯 Unified Deployment Tracking Dashboard</h1>
+        <div class="header-right">
+            <div class="user-info">
+                <div class="avatar">KH</div>
+                <span>Koushik Hathwar</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Filters Section -->
+        <div class="filters">
+            <h2>Filters & Search</h2>
+            <div class="filter-grid">
+                <div class="filter-group">
+                    <label for="snippetId">Snippet ID</label>
+                    <input type="text" id="snippetId" placeholder="e.g., 12345">
+                </div>
+                <div class="filter-group">
+                    <label for="origin">Origin</label>
+                    <input type="text" id="origin" placeholder="e.g., pnc.com">
+                </div>
+                <div class="filter-group">
+                    <label for="channel">Channel</label>
+                    <select id="channel">
+                        <option value="all">All Channels</option>
+                        <option value="online">Online</option>
+                        <option value="mobile">Mobile</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="dateRange">Date Range</label>
+                    <input type="date" id="dateRange">
+                </div>
+                <div class="filter-group">
+                    <label for="platform">Platform</label>
+                    <select id="platform">
+                        <option value="all">All Platforms</option>
+                        <option value="pmc">PMC</option>
+                        <option value="jira">Jira</option>
+                        <option value="slack">Slack</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>&nbsp;</label>
+                    <button class="btn">Apply Filters</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Section -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Deployments Today</h3>
+                <div class="stat-value">24</div>
+                <div class="stat-change">↑ 12% vs yesterday</div>
+            </div>
+            <div class="stat-card">
+                <h3>Active Alerts</h3>
+                <div class="stat-value">7</div>
+                <div class="stat-change negative">↑ 3 new alerts</div>
+            </div>
+            <div class="stat-card">
+                <h3>Origins Affected</h3>
+                <div class="stat-value">18</div>
+                <div class="stat-change">5 high-priority</div>
+            </div>
+            <div class="stat-card">
+                <h3>Rollbacks (7 days)</h3>
+                <div class="stat-value">2</div>
+                <div class="stat-change">↓ 50% vs last week</div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Timeline Section -->
+            <div class="timeline-section">
+                <div class="section-header">
+                    <h2>Deployment Timeline</h2>
+                    <div class="tabs">
+                        <button class="tab active">All Events</button>
+                        <button class="tab">Deployments</button>
+                        <button class="tab">Alerts</button>
+                        <button class="tab">Config Changes</button>
+                    </div>
+                </div>
+                <div class="timeline">
+                    <!-- Timeline Item 1 -->
+                    <div class="timeline-item">
+                        <div class="timeline-marker deployment">🚀</div>
+                        <div class="timeline-content">
+                            <div class="timeline-header">
+                                <div class="timeline-title">Pinpoint Detect v7.2.1 Deployed</div>
+                                <div class="timeline-time">2 hours ago</div>
+                            </div>
+                            <div class="timeline-meta">
+                                <span class="meta-item"><strong>Snippet:</strong> 87654</span>
+                                <span class="meta-item"><strong>Origin:</strong> pnc.com</span>
+                                <span class="meta-item"><strong>Platform:</strong> PMC</span>
+                            </div>
+                            <div class="timeline-description">
+                                Version update for online banking detection. Includes improved device intelligence and fraud scoring enhancements.
+                            </div>
+                            <div class="timeline-tags">
+                                <span class="tag online">Online</span>
+                                <span class="tag high-priority">High Priority</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Timeline Item 2 -->
+                    <div class="timeline-item">
+                        <div class="timeline-marker alert">⚠️</div>
+                        <div class="timeline-content">
+                            <div class="timeline-header">
+                                <div class="timeline-title">Alert: Increased CSID-NF Events</div>
+                                <div class="timeline-time">3 hours ago</div>
+                            </div>
+                            <div class="timeline-meta">
+                                <span class="meta-item"><strong>Origin:</strong> santander.co.uk</span>
+                                <span class="meta-item"><strong>Affected Sessions:</strong> 1,247</span>
+                                <span class="meta-item"><strong>Severity:</strong> Medium</span>
+                            </div>
+                            <div class="timeline-description">
+                                Spike in CSID not found errors detected after recent deployment. Investigating device intelligence correlation.
+                            </div>
+                            <div class="timeline-tags">
+                                <span class="tag online">Online</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Timeline Item 3 -->
+                    <div class="timeline-item">
+                        <div class="timeline-marker config">⚙️</div>
+                        <div class="timeline-content">
+                            <div class="timeline-header">
+                                <div class="timeline-title">Mobile SDK Configuration Update</div>
+                                <div class="timeline-time">5 hours ago</div>
+                            </div>
+                            <div class="timeline-meta">
+                                <span class="meta-item"><strong>Snippet:</strong> 45321</span>
+                                <span class="meta-item"><strong>Origin:</strong> anz.com.au</span>
+                                <span class="meta-item"><strong>Platform:</strong> Jira (PPDT-8891)</span>
+                            </div>
+                            <div class="timeline-description">
+                                iOS timeout configuration adjusted from 30s to 45s to reduce timeout errors in mobile app.
+                            </div>
+                            <div class="timeline-tags">
+                                <span class="tag mobile">Mobile</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Timeline Item 4 -->
+                    <div class="timeline-item">
+                        <div class="timeline-marker deployment">🚀</div>
+                        <div class="timeline-content">
+                            <div class="timeline-header">
+                                <div class="timeline-title">Trustboard Access Configuration</div>
+                                <div class="timeline-time">6 hours ago</div>
+                            </div>
+                            <div class="timeline-meta">
+                                <span class="meta-item"><strong>Origin:</strong> creditagricole.fr</span>
+                                <span class="meta-item"><strong>Platform:</strong> Slack (#deployments)</span>
+                            </div>
+                            <div class="timeline-description">
+                                IP whitelisting updated for new security team members. Added 3 new IP ranges.
+                            </div>
+                            <div class="timeline-tags">
+                                <span class="tag online">Online</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Timeline Item 5 -->
+                    <div class="timeline-item">
+                        <div class="timeline-marker deployment">🔄</div>
+                        <div class="timeline-content">
+                            <div class="timeline-header">
+                                <div class="timeline-title">Rollback: Pinpoint v7.2.0</div>
+                                <div class="timeline-time">Yesterday, 4:30 PM</div>
+                            </div>
+                            <div class="timeline-meta">
+                                <span class="meta-item"><strong>Snippet:</strong> 76543</span>
+                                <span class="meta-item"><strong>Origin:</strong> bbva.es</span>
+                                <span class="meta-item"><strong>Reason:</strong> Performance degradation</span>
+                            </div>
+                            <div class="timeline-description">
+                                Rolled back to v7.1.9 due to database query performance issues causing increased response times.
+                            </div>
+                            <div class="timeline-tags">
+                                <span class="tag online">Online</span>
+                                <span class="tag rollback">Rollback</span>
+                                <span class="tag high-priority">High Priority</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <!-- Active Alerts -->
+                <div class="sidebar-card">
+                    <h3>🔔 Active Alerts</h3>
+                    <div class="alert-item">
+                        <div class="alert-title">BPCE: CSID Issues</div>
+                        <div class="alert-meta">Origin: bpce.fr • 2 hrs ago</div>
+                    </div>
+                    <div class="alert-item">
+                        <div class="alert-title">ING: SDK Timeout Spike</div>
+                        <div class="alert-meta">Origin: ing.com.au • 4 hrs ago</div>
+                    </div>
+                    <div class="alert-item">
+                        <div class="alert-title">PNC: New Device Spike</div>
+                        <div class="alert-meta">Origin: pnc.com • 6 hrs ago</div>
+                    </div>
+                </div>
+
+                <!-- Impact Analysis -->
+                <div class="sidebar-card">
+                    <h3>📊 Impact Analysis</h3>
+                    <div class="impact-label">Origins Affected (Last 24h)</div>
+                    <div class="impact-bar">
+                        <div class="impact-fill" style="width: 75%;"></div>
+                    </div>
+                    <div class="impact-label">18 of 24 origins impacted</div>
+                    
+                    <div class="impact-label" style="margin-top: 1rem;">Success Rate</div>
+                    <div class="impact-bar">
+                        <div class="impact-fill" style="width: 92%; background: #198038;"></div>
+                    </div>
+                    <div class="impact-label">92% successful deployments</div>
+                </div>
+
+                <!-- Quick Links -->
+                <div class="sidebar-card">
+                    <h3>🔗 Quick Links</h3>
+                    <a href="#" class="quick-link">
+                        <span>📊</span>
+                        <span>Redshift Query Console</span>
+                    </a>
+                    <a href="#" class="quick-link">
+                        <span>📈</span>
+                        <span>Trustboard Dashboard</span>
+                    </a>
+                    <a href="#" class="quick-link">
+                        <span>🎫</span>
+                        <span>Open Jira Tickets</span>
+                    </a>
+                    <a href="#" class="quick-link">
+                        <span>💬</span>
+                        <span>Slack #deployments</span>
+                    </a>
+                    <a href="#" class="quick-link">
+                        <span>📋</span>
+                        <span>PMC Console</span>
+                    </a>
+                </div>
+
+                <!-- Recent Cases -->
+                <div class="sidebar-card">
+                    <h3>📁 Related Cases</h3>
+                    <a href="#" class="quick-link">
+                        <span>🎫</span>
+                        <span>TS020731332 - BPCE CSID</span>
+                    </a>
+                    <a href="#" class="quick-link">
+                        <span>🎫</span>
+                        <span>TS020789456 - BBVA SQL</span>
+                    </a>
+                    <a href="#" class="quick-link">
+                        <span>🎫</span>
+                        <span>TS020654321 - ING Timeout</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Add interactivity
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Simulate real-time updates
+        setInterval(() => {
+            const statValue = document.querySelector('.stat-value');
+            const currentValue = parseInt(statValue.textContent);
+            statValue.textContent = currentValue + Math.floor(Math.random() * 3);
+        }, 10000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unified Deployment Tracking Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: #f4f4f4;
+            color: #161616;
+        }
+
+        .header {
+            background: #161616;
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 400;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #42be65;
+        }
+
+        .status-dot.loading {
+            background: #f1c21b;
+        }
+
+        .status-dot.error {
+            background: #da1e28;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .filters {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 4px;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .filters h2 {
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .filter-group label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #525252;
+        }
+
+        .filter-group input,
+        .filter-group select {
+            padding: 0.5rem;
+            border: 1px solid #8d8d8d;
+            border-radius: 4px;
+            font-size: 0.875rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .stat-card h3 {
+            font-size: 0.875rem;
+            color: #525252;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 300;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-change {
+            font-size: 0.875rem;
+            color: #198038;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .timeline-section {
+            background: white;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .section-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .section-header h2 {
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        .timeline {
+            padding: 1.5rem;
+            min-height: 400px;
+        }
+
+        .timeline-item {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid #e0e0e0;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .timeline-item:last-child {
+            border-bottom: none;
+        }
+
+        .timeline-marker {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .timeline-marker.deployment {
+            background: #d0e2ff;
+            color: #0f62fe;
+        }
+
+        .timeline-marker.alert {
+            background: #ffd7d9;
+            color: #da1e28;
+        }
+
+        .timeline-marker.config {
+            background: #d2f4ea;
+            color: #198038;
+        }
+
+        .timeline-marker.rollback {
+            background: #fff1f1;
+            color: #a2191f;
+        }
+
+        .timeline-content {
+            flex: 1;
+        }
+
+        .timeline-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 0.5rem;
+        }
+
+        .timeline-title {
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .timeline-time {
+            font-size: 0.75rem;
+            color: #525252;
+        }
+
+        .timeline-meta {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            font-size: 0.875rem;
+            color: #525252;
+        }
+
+        .meta-item strong {
+            color: #161616;
+        }
+
+        .timeline-description {
+            font-size: 0.875rem;
+            color: #525252;
+            margin-bottom: 0.75rem;
+        }
+
+        .timeline-tags {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .tag.mobile {
+            background: #d0e2ff;
+            color: #0043ce;
+        }
+
+        .tag.online {
+            background: #d2f4ea;
+            color: #0e6027;
+        }
+
+        .tag.high-priority {
+            background: #ffd7d9;
+            color: #750e13;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .sidebar-card {
+            background: white;
+            border-radius: 4px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            padding: 1.5rem;
+        }
+
+        .sidebar-card h3 {
+            font-size: 1rem;
+            font-weight: 500;
+            margin-bottom: 1rem;
+        }
+
+        .alert-item {
+            padding: 0.75rem;
+            background: #fff1f1;
+            border-left: 3px solid #da1e28;
+            border-radius: 4px;
+            margin-bottom: 0.75rem;
+            font-size: 0.875rem;
+        }
+
+        .alert-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .alert-title {
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+        }
+
+        .alert-meta {
+            font-size: 0.75rem;
+            color: #525252;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            background: #0f62fe;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .btn:hover {
+            background: #0353e9;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: #525252;
+        }
+
+        .error-message {
+            background: #fff1f1;
+            border: 1px solid #da1e28;
+            color: #750e13;
+            padding: 1rem;
+            border-radius: 4px;
+            margin: 1rem 0;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #525252;
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>🎯 Unified Deployment Tracking Dashboard</h1>
+        <div class="header-right">
+            <div class="status-indicator">
+                <div class="status-dot" id="statusDot"></div>
+                <span id="statusText">Connected</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Filters Section -->
+        <div class="filters">
+            <h2>Filters & Search</h2>
+            <div class="filter-grid">
+                <div class="filter-group">
+                    <label for="snippetId">Snippet ID</label>
+                    <input type="text" id="snippetId" placeholder="e.g., 12345">
+                </div>
+                <div class="filter-group">
+                    <label for="origin">Origin</label>
+                    <input type="text" id="origin" placeholder="e.g., pnc.com">
+                </div>
+                <div class="filter-group">
+                    <label for="channel">Channel</label>
+                    <select id="channel">
+                        <option value="">All Channels</option>
+                        <option value="online">Online</option>
+                        <option value="mobile">Mobile</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="platform">Platform</label>
+                    <select id="platform">
+                        <option value="">All Platforms</option>
+                        <option value="pmc">PMC</option>
+                        <option value="jira">Jira</option>
+                        <option value="slack">Slack</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="days">Days Back</label>
+                    <select id="days">
+                        <option value="1">Last 24 hours</option>
+                        <option value="7" selected>Last 7 days</option>
+                        <option value="30">Last 30 days</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>&nbsp;</label>
+                    <button class="btn" onclick="applyFilters()">Apply Filters</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Section -->
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card">
+                <h3>Deployments Today</h3>
+                <div class="stat-value" id="deploymentsToday">--</div>
+            </div>
+            <div class="stat-card">
+                <h3>Active Alerts</h3>
+                <div class="stat-value" id="activeAlerts">--</div>
+            </div>
+            <div class="stat-card">
+                <h3>Origins Affected</h3>
+                <div class="stat-value" id="originsAffected">--</div>
+            </div>
+            <div class="stat-card">
+                <h3>Total Events</h3>
+                <div class="stat-value" id="totalEvents">--</div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Timeline Section -->
+            <div class="timeline-section">
+                <div class="section-header">
+                    <h2>Deployment Timeline</h2>
+                </div>
+                <div class="timeline" id="timeline">
+                    <div class="loading">Loading deployment data...</div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <!-- Active Alerts -->
+                <div class="sidebar-card">
+                    <h3>🔔 Active Alerts</h3>
+                    <div id="alertsList">
+                        <div class="loading">Loading...</div>
+                    </div>
+                </div>
+
+                <!-- Quick Links -->
+                <div class="sidebar-card">
+                    <h3>🔗 Quick Links</h3>
+                    <div id="quickLinks"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const API_BASE_URL = 'http://localhost:8000/api';
+        
+        // State
+        let currentFilters = {
+            snippet_id: '',
+            origin: '',
+            channel: '',
+            platform: '',
+            days: 7
+        };
+
+        // Utility functions
+        function formatTimeAgo(timestamp) {
+            const now = new Date();
+            const date = new Date(timestamp);
+            const seconds = Math.floor((now - date) / 1000);
+            
+            if (seconds < 60) return 'Just now';
+            if (seconds < 3600) return `${Math.floor(seconds / 60)} minutes ago`;
+            if (seconds < 86400) return `${Math.floor(seconds / 3600)} hours ago`;
+            return `${Math.floor(seconds / 86400)} days ago`;
+        }
+
+        function getEventIcon(eventType) {
+            const icons = {
+                'deployment': '🚀',
+                'alert': '⚠️',
+                'config': '⚙️',
+                'rollback': '🔄'
+            };
+            return icons[eventType] || '📋';
+        }
+
+        // API calls
+        async function fetchDeployments() {
+            try {
+                updateStatus('loading', 'Loading...');
+                
+                const params = new URLSearchParams();
+                if (currentFilters.snippet_id) params.append('snippet_id', currentFilters.snippet_id);
+                if (currentFilters.origin) params.append('origin', currentFilters.origin);
+                if (currentFilters.channel) params.append('channel', currentFilters.channel);
+                if (currentFilters.platform) params.append('platform', currentFilters.platform);
+                params.append('days', currentFilters.days);
+                
+                const response = await fetch(`${API_BASE_URL}/deployments?${params}`);
+                if (!response.ok) throw new Error('Failed to fetch deployments');
+                
+                const data = await response.json();
+                updateStatus('connected', 'Connected');
+                return data;
+            } catch (error) {
+                console.error('Error fetching deployments:', error);
+                updateStatus('error', 'Connection Error');
+                throw error;
+            }
+        }
+
+        async function fetchStats() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/stats`);
+                if (!response.ok) throw new Error('Failed to fetch stats');
+                return await response.json();
+            } catch (error) {
+                console.error('Error fetching stats:', error);
+                return null;
+            }
+        }
+
+        async function fetchAlerts() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/alerts`);
+                if (!response.ok) throw new Error('Failed to fetch alerts');
+                return await response.json();
+            } catch (error) {
+                console.error('Error fetching alerts:', error);
+                return [];
+            }
+        }
+
+        // Update UI
+        function updateStatus(status, text) {
+            const statusDot = document.getElementById('statusDot');
+            const statusText = document.getElementById('statusText');
+            
+            statusDot.className = 'status-dot';
+            if (status === 'loading') statusDot.classList.add('loading');
+            if (status === 'error') statusDot.classList.add('error');
+            
+            statusText.textContent = text;
+        }
+
+        function renderTimeline(deployments) {
+            const timeline = document.getElementById('timeline');
+            
+            if (!deployments || deployments.length === 0) {
+                timeline.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📭</div>
+                        <p>No deployment events found for the selected filters.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            timeline.innerHTML = deployments.map(event => `
+                <div class="timeline-item">
+                    <div class="timeline-marker ${event.event_type}">
+                        ${getEventIcon(event.event_type)}
+                    </div>
+                    <div class="timeline-content">
+                        <div class="timeline-header">
+                            <div class="timeline-title">${event.title}</div>
+                            <div class="timeline-time">${formatTimeAgo(event.timestamp)}</div>
+                        </div>
+                        <div class="timeline-meta">
+                            ${event.snippet_id ? `<span class="meta-item"><strong>Snippet:</strong> ${event.snippet_id}</span>` : ''}
+                            ${event.origin ? `<span class="meta-item"><strong>Origin:</strong> ${event.origin}</span>` : ''}
+                            <span class="meta-item"><strong>Platform:</strong> ${event.platform.toUpperCase()}</span>
+                        </div>
+                        <div class="timeline-description">${event.description}</div>
+                        <div class="timeline-tags">
+                            ${event.tags.map(tag => `<span class="tag ${tag}">${tag}</span>`).join('')}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderStats(stats) {
+            if (!stats) return;
+            
+            document.getElementById('deploymentsToday').textContent = stats.deployments_today || 0;
+            document.getElementById('activeAlerts').textContent = stats.active_alerts || 0;
+            document.getElementById('originsAffected').textContent = stats.origins_affected || 0;
+            document.getElementById('totalEvents').textContent = stats.total_events_today || 0;
+        }
+
+        function renderAlerts(alerts) {
+            const alertsList = document.getElementById('alertsList');
+            
+            if (!alerts || alerts.length === 0) {
+                alertsList.innerHTML = '<p style="color: #525252; font-size: 0.875rem;">No active alerts</p>';
+                return;
+            }
+            
+            alertsList.innerHTML = alerts.map(alert => `
+                <div class="alert-item">
+                    <div class="alert-title">${alert.title}</div>
+                    <div class="alert-meta">${alert.origin || 'Unknown origin'} • ${formatTimeAgo(alert.timestamp)}</div>
+                </div>
+            `).join('');
+        }
+
+        // Initialize
+        async function initialize() {
+            try {
+                // Fetch all data
+                const [deployments, stats, alerts] = await Promise.all([
+                    fetchDeployments(),
+                    fetchStats(),
+                    fetchAlerts()
+                ]);
+                
+                // Render UI
+                renderTimeline(deployments);
+                renderStats(stats);
+                renderAlerts(alerts);
+                
+            } catch (error) {
+                const timeline = document.getElementById('timeline');
+                timeline.innerHTML = `
+                    <div class="error-message">
+                        <strong>Connection Error</strong><br>
+                        Unable to connect to the backend API at ${API_BASE_URL}.<br>
+                        Make sure the backend server is running (python backend_api.py)
+                    </div>
+                `;
+            }
+        }
+
+        // Filter functionality
+        function applyFilters() {
+            currentFilters.snippet_id = document.getElementById('snippetId').value;
+            currentFilters.origin = document.getElementById('origin').value;
+            currentFilters.channel = document.getElementById('channel').value;
+            currentFilters.platform = document.getElementById('platform').value;
+            currentFilters.days = parseInt(document.getElementById('days').value);
+            
+            initialize();
+        }
+
+        // Auto-refresh every 30 seconds
+        setInterval(initialize, 30000);
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', initialize);
+    </script>
+</body>
+</html>

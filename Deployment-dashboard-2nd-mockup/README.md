@@ -194,44 +194,6 @@ Search across all deployment events
 ### GET /api/config
 Check API configuration status
 
-## Deployment to GitHub
-
-### Quick Start: GitHub Pages (Recommended for Mockup)
-
-Deploy the dashboard mockup to GitHub Pages for free hosting:
-
-1. **Create GitHub Repository**
-   ```bash
-   git init
-   git add .
-   git commit -m "Initial commit: Deployment Dashboard mockup"
-   git remote add origin https://github.com/YOUR_USERNAME/deployment-dashboard.git
-   git branch -M main
-   git push -u origin main
-   ```
-
-2. **Enable GitHub Pages**
-   - Go to repository **Settings** → **Pages**
-   - Source: `main` branch, `/ (root)` folder
-   - Your site: `https://YOUR_USERNAME.github.io/deployment-dashboard/`
-
-3. **Access Your Dashboard**
-   - The demo version will be available at the GitHub Pages URL
-   - `index.html` automatically redirects to `dashboard-DEMO.html`
-
-📖 **Full deployment guide**: See [DEPLOYMENT.md](DEPLOYMENT.md) for detailed instructions.
-
-### What Gets Deployed
-
-- ✅ **Dashboard DEMO** (`dashboard-DEMO.html`) - Static mockup with sample data
-- ✅ **Dashboard PRODUCTION** (`dashboard-PRODUCTION.html`) - Requires backend API
-- ✅ **Backend API** (`backend_api.py`) - Code only (not hosted on Pages)
-- ❌ **Environment variables** (`.env`) - Never committed (see `.gitignore`)
-
-### GitHub Actions
-
-The repository includes a GitHub Actions workflow (`.github/workflows/deploy.yml`) that automatically deploys to GitHub Pages on every push to `main`.
-
 ## Deployment to Production
 
 ### Option 1: IBM Internal Server (Recommended)
